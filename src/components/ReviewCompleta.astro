@@ -95,6 +95,11 @@ const { eventos } = await getLootLog();
     scrollbar-width: thin;
     scrollbar-color: var(--borda-forte) transparent;
   }
+  /* Só quando a lateral rola (script abaixo): folga para a barra, que em alguns navegadores fica por cima do texto. */
+  .lado.rola,
+  .log-lateral.rola {
+    padding-right: 10px;
+  }
   .centro {
     min-width: 0;
   }
@@ -157,3 +162,13 @@ const { eventos } = await getLootLog();
     }
   }
 </style>
+
+<script>
+  // Marca as laterais que têm mais conteúdo que altura (ganham a folga da barra de rolagem).
+  for (const lateral of document.querySelectorAll<HTMLElement>('.lado, .log-lateral')) {
+    const conferir = () => lateral.classList.toggle('rola', lateral.scrollHeight > lateral.clientHeight);
+    const observador = new ResizeObserver(conferir);
+    observador.observe(lateral);
+    for (const filho of lateral.children) observador.observe(filho);
+  }
+</script>
