@@ -84,6 +84,12 @@ function hash(texto) {
   return createHash('sha256').update(texto).digest('hex');
 }
 
+/** Hash do original sem a linha "spoiler": marcar ou desmarcar o spoiler não pede tradução nova (decisão do Tomaz). */
+function hashDoOriginal(texto) {
+  const [, frontmatter, resto] = texto.match(/^(---\r?\n[\s\S]*?\r?\n---\r?\n?)([\s\S]*)$/) ?? [null, '', texto];
+  return hash(frontmatter.replace(/^spoiler:.*\r?\n/m, '') + resto);
+}
+
 async function original(slug) {
   for (const nome of ['index.mdx', 'index.md']) {
     const caminho = join(PASTA, slug, nome);
@@ -369,7 +375,7 @@ async function traduzirReview(tradutor, slug) {
   if (dados.rascunho) return 'rascunho';
 
   const de = IDIOMAS.includes(dados.idioma) ? dados.idioma : 'pt';
-  const origemHash = hash(orig.texto);
+  const origemHash = hashDoOriginal(orig.texto);
   const resultados = [];
 
   // Uma tradução para cada língua que não é a do original. Uma cota esgotada no meio

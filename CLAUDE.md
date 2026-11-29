@@ -330,7 +330,9 @@ ESTADO.md                  o que está pronto, o que falta, como testar. Leia de
 - **Etiqueta de spoiler** (decisão do Tomaz em 2026-11-28): caixa "Contém spoilers" no painel (campo `spoiler`).
   A página da review mostra sempre uma etiqueta no começo da linha da data: "Spoiler" quando marcado, senão
   "Sem spoiler" / "No spoiler" / "Sin spoiler". Lida do original (`review.entry.data.spoiler`), vale para as três
-  línguas, inclusive traduções revisadas. Não aparece na home nem na ficha.
+  línguas, inclusive traduções revisadas. Aparece também no destaque da home (desktop e celular), nunca na ficha.
+  O hash da tradução ignora a linha `spoiler` (`hashDoOriginal` em `scripts/translate.mjs`): marcar ou desmarcar
+  não pede tradução nova.
 - **Ouvir a review** (decisão do Tomaz em 2026-11-28): `src/components/Narracao.astro`, leitura em voz alta com a
   voz do aparelho (Web Speech API do navegador, grátis e sem servidor). Linha "Ouvir" no veredito da lateral, abaixo
   de Duração, e no veredito compacto do celular; só aparece se houver voz na língua do texto. Play vira pausa, mais

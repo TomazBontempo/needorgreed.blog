@@ -69,8 +69,8 @@ const Titulo = href ? 'h3' : 'h1';
   }
   {!tituloPrimeiro && <Titulo class="titulo">{href ? <a href={href}>{data.titulo}</a> : data.titulo}</Titulo>}
   <p class="meta">
-    {/* Só na página da review: a etiqueta de spoiler (marcada no original, vale para as três línguas). */}
-    {!href && <span class="spoiler">{review.entry.data.spoiler ? t.review.spoiler.com : t.review.spoiler.sem}</span>}
+    {/* Etiqueta de spoiler, na review e no destaque da home (marcada no original, vale para as três línguas). */}
+    <span class="spoiler">{review.entry.data.spoiler ? t.review.spoiler.com : t.review.spoiler.sem}</span>
     <time datetime={data.data.toISOString().slice(0, 10)}>{formatarData(idioma, data.data)}</time>
     <span>{t.review.leitura(minutosDeLeitura(versao.entry.body))}</span>
     {/* Contador de views: preenchido no navegador (Base.astro). Na página da review, também conta a visita. */}
