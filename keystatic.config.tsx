@@ -161,6 +161,11 @@ export default config({
           ],
           defaultValue: 'pt',
         }),
+        spoiler: fields.checkbox({
+          label: 'Contém spoilers',
+          description: 'Marque se o texto conta partes da história. A review mostra o aviso perto da data.',
+          defaultValue: false,
+        }),
         rascunho: fields.checkbox({
           label: 'Rascunho',
           description: 'Não aparece no site publicado.',

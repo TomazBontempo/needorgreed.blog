@@ -327,6 +327,15 @@ ESTADO.md                  o que está pronto, o que falta, como testar. Leia de
   informações da review e do destaque da home e na ficha, à direita da linha do roll. Preenchido no navegador
   (`Base.astro`); navegador automatizado (`navigator.webdriver`) não conta nem vê. Se mudar o que se guarda,
   atualizar a página de privacidade.
+- **Etiqueta de spoiler** (decisão do Tomaz em 2026-11-28): caixa "Contém spoilers" no painel (campo `spoiler`).
+  A página da review mostra sempre uma etiqueta no começo da linha da data: "Spoiler" quando marcado, senão
+  "Sem spoiler" / "No spoiler" / "Sin spoiler". Lida do original (`review.entry.data.spoiler`), vale para as três
+  línguas, inclusive traduções revisadas. Não aparece na home nem na ficha.
+- **Ouvir a review** (decisão do Tomaz em 2026-11-28): `src/components/Narracao.astro`, leitura em voz alta com a
+  voz do aparelho (Web Speech API do navegador, grátis e sem servidor). Linha "Ouvir" no veredito da lateral, abaixo
+  de Duração, e no veredito compacto do celular; só aparece se houver voz na língua do texto. Play vira pausa, mais
+  parar e velocidade (1x a 2x). Prefere voz local à online. No Linux a voz do sistema costuma ser o eSpeak (robô);
+  em aberto tratar o eSpeak como última opção, abaixo das vozes online do Chrome e do Edge.
 - **Links para fora do blog abrem em nova guia** (regra do Tomaz: o leitor não sai do Need or Greed), com
   `rel="noopener noreferrer"` e o aviso "(abre em nova guia)" para leitor de tela (`aria-describedby`).
   No texto das reviews isso é automático: o MDX troca todo `a` pelo componente `Link`

@@ -32,6 +32,8 @@ Pendente agora: só o que está em "Problemas abertos" (nada impede o uso).
   Telas (`/screens/`, com filtro por tipo), Raridade (`/rarity/<slug>/`), Autor (`/authors/<slug>/`),
   Arquivo (`/archive/`, loot log completo por mês com filtros), Sobre (`/about/`), Privacidade (`/privacy/`),
   404 e RSS por idioma. Fragmentos `/fichas/<idioma>-<slug>/` para o tooltip do log (noindex).
+- **Review:** etiqueta "Spoiler" / "Sem spoiler" na linha da data (caixa "Contém spoilers" no painel) e linha
+  "Ouvir" no veredito, que lê a review com a voz do aparelho (2026-11-28; ver CLAUDE.md).
 - **Rodapé:** Sobre, Privacidade, Contato (`mailto:` para `SITE.contato`) e Feed RSS.
 - **Home:** o "Mais loot" nunca repete o destaque, **exceto quando ele é a única review** (senão a seção some).
 - **Idioma:** o Worker (`src/worker.ts`) decide antes de servir: `?lang=` grava o cookie; com cookie, vale em
@@ -98,6 +100,10 @@ Pendente agora: só o que está em "Problemas abertos" (nada impede o uso).
 
 ## Para rever no futuro
 
+- **Voz do "Ouvir" no Linux.** O eSpeak soa como robô. Ideia: deixar o eSpeak como última opção, abaixo das
+  vozes online do Chrome e do Edge (falta ver como elas aparecem no Linux). A página de privacidade ainda não
+  cita que as vozes online mandam o texto da review ao serviço da voz. Para quem lê no Firefox do Linux, só o
+  Piper resolve (app Pied, no Flathub).
 - **Descrição de verdade para as imagens.** Hoje a imagem sem texto alternativo ganha só "Imagem 2 de <título>"
   (2026-10-27), o que informa pouco para leitor de tela. Opção levantada e não escolhida: uma Action que gera um
   rascunho de descrição com um modelo de visão do Workers AI, marcado para revisão. O nome do arquivo

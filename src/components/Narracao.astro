@@ -1,0 +1,264 @@
+---
+/**
+ * Controles de "Ouvir": leem a review em voz alta com a voz do próprio aparelho (Web Speech API).
+ * Grátis, sem servidor e sem arquivo de áudio.
+ *
+ * Fica numa linha do veredito: na lateral (desktop) e no veredito compacto (celular). Quem usa marca a
+ * linha com data-narracao-linha e hidden; o script só mostra a linha quando o navegador tem voz na língua
+ * do texto. As duas cópias dos controles andam juntas (mesmo estado).
+ *
+ * Lê o título e o texto em pedaços curtos (o Chrome corta falas longas), destaca o parágrafo atual e
+ * acompanha a rolagem só se o leitor estava acompanhando. Pausar recomeça o pedaço atual ao continuar.
+ * Prefere vozes instaladas no aparelho: as vozes "online" (ex.: Google, Microsoft Natural) mandam o texto
+ * para o serviço delas, então só entram quando não há outra.
+ */
+import { dicionario, type Idioma } from '../i18n';
+
+interface Props {
+  idioma: Idioma;
+  /** Língua do texto exibido (pode ser o original, se ainda não houver tradução). */
+  idiomaTexto: Idioma;
+}
+
+const { idioma, idiomaTexto } = Astro.props;
+const t = dicionario(idioma).review.narracao;
+---
+
+<span
+  class="narracao"
+  data-narracao
+  data-estado="parado"
+  data-lang={dicionario(idiomaTexto).hreflang}
+  data-ouvir={t.ouvir}
+  data-pausar={t.pausar}
+  data-continuar={t.continuar}
+  data-decimal={dicionario(idioma).review.views.decimal}
+>
+  <button type="button" data-nar-tocar aria-label={t.ouvir}>
+    <svg class="i-tocar" viewBox="0 0 10 10" width="10" height="10" aria-hidden="true"><path d="M2 1l7 4-7 4z" /></svg>
+    <svg class="i-pausar" viewBox="0 0 10 10" width="10" height="10" aria-hidden="true"><path d="M2 1h2.2v8H2zM5.8 1H8v8H5.8z" /></svg>
+  </button>
+  <button type="button" data-nar-parar aria-label={t.parar}>
+    <svg viewBox="0 0 10 10" width="10" height="10" aria-hidden="true"><path d="M1.5 1.5h7v7h-7z" /></svg>
+  </button>
+  <button type="button" data-nar-velocidade aria-label={t.velocidade}>1x</button>
+</span>
+
+<script>
+  const raizes = [...document.querySelectorAll<HTMLElement>('[data-narracao]')];
+  const corpo = document.querySelector<HTMLElement>('[data-corpo-review] .prosa');
+  if (raizes.length && corpo && 'speechSynthesis' in window) {
+    const fala = window.speechSynthesis;
+    const dados = raizes[0].dataset;
+    const todos = (sel: string) => raizes.flatMap((r) => [...r.querySelectorAll<HTMLButtonElement>(sel)]);
+    const lingua = (dados.lang ?? 'en').toLowerCase();
+    const base = lingua.split('-')[0];
+    const VELOCIDADES = [1, 1.25, 1.5, 2];
+
+    let voz: SpeechSynthesisVoice | null = null;
+    let estado: 'parado' | 'tocando' | 'pausado' = 'parado';
+    let fila: { el: HTMLElement; texto: string }[] = [];
+    let i = 0;
+    let geracao = 0;
+    let atual: HTMLElement | null = null;
+    let vel = 1;
+    try {
+      vel = Number(localStorage.getItem('nog-narracao-velocidade')) || 1;
+    } catch {}
+    if (!VELOCIDADES.includes(vel)) vel = 1;
+
+    const normal = (l: string) => l.toLowerCase().replace('_', '-');
+    // Mesma língua; ganha a variante certa (pt-BR, não pt-PT; espanhol da América, não da Espanha) e a voz local.
+    const escolherVoz = () => {
+      const pontos = (v: SpeechSynthesisVoice) => {
+        const l = normal(v.lang);
+        let p = 0;
+        if (l === lingua) p += 4;
+        if (base === 'es' && l !== 'es-es') p += 2;
+        if (v.localService) p += 3;
+        if (v.default) p += 1;
+        return p;
+      };
+      const vozes = fala.getVoices().filter((v) => normal(v.lang).split('-')[0] === base);
+      voz = vozes.sort((a, b) => pontos(b) - pontos(a))[0] ?? null;
+      for (const r of raizes) {
+        const linha = r.closest<HTMLElement>('[data-narracao-linha]');
+        if (linha) linha.hidden = !voz;
+      }
+      if (!voz && estado !== 'parado') parar();
+    };
+    escolherVoz();
+    fala.addEventListener('voiceschanged', escolherVoz);
+
+    // Pedaços de até ~220 caracteres, cortados no fim das frases (e, numa frase longa demais, nas vírgulas).
+    const pedacos = (texto: string) => {
+      const frases = (texto.match(/[^.!?…]+(?:[.!?…]+["”')\]]*\s*|$)/g) ?? [texto]).flatMap((f) =>
+        f.length > 220 ? (f.match(/[^,;:]+(?:[,;:]\s*|$)/g) ?? [f]) : [f],
+      );
+      const saida: string[] = [];
+      let buf = '';
+      for (const f of frases) {
+        if (buf && (buf + f).length > 220) {
+          saida.push(buf.trim());
+          buf = '';
+        }
+        buf += f;
+      }
+      if (buf.trim()) saida.push(buf.trim());
+      return saida;
+    };
+
+    const montarFila = () => {
+      const titulo = document.querySelector<HTMLElement>('.cab-review .titulo');
+      const blocos = [...corpo.querySelectorAll<HTMLElement>('h2, h3, h4, p, li')].filter(
+        (el) => !el.closest('figure, .video, pre') && !(el.tagName === 'LI' && el.querySelector('p')),
+      );
+      fila = [];
+      for (const el of titulo ? [titulo, ...blocos] : blocos) {
+        // textContent, não innerText: o título em CAIXA ALTA pelo CSS seria lido como sigla.
+        const texto = (el.textContent ?? '').replace(/\s+/g, ' ').trim();
+        for (const p of texto ? pedacos(texto) : []) fila.push({ el, texto: p });
+      }
+    };
+
+    const visivel = (el: Element) => {
+      const r = el.getBoundingClientRect();
+      return r.bottom > 0 && r.top < innerHeight;
+    };
+    const marcar = (el: HTMLElement | null) => {
+      if (el === atual) return;
+      const acompanhando = atual ? visivel(atual) : false;
+      atual?.classList.remove('nar-lendo');
+      atual = el;
+      if (!el) return;
+      el.classList.add('nar-lendo');
+      if (acompanhando && !visivel(el)) {
+        const suave = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+        el.scrollIntoView({ block: 'center', behavior: suave ? 'smooth' : 'auto' });
+      }
+    };
+
+    const botoes = () => {
+      const rotulo = dados[estado === 'tocando' ? 'pausar' : estado === 'pausado' ? 'continuar' : 'ouvir'] ?? '';
+      for (const r of raizes) r.dataset.estado = estado;
+      for (const b of todos('[data-nar-tocar]')) b.setAttribute('aria-label', rotulo);
+      for (const b of todos('[data-nar-velocidade]')) b.textContent = `${String(vel).replace('.', dados.decimal ?? '.')}x`;
+    };
+
+    const falar = () => {
+      const item = fila[i];
+      if (!item || !voz) return parar();
+      marcar(item.el);
+      const minha = ++geracao;
+      const u = new SpeechSynthesisUtterance(item.texto);
+      u.voice = voz;
+      u.lang = voz.lang;
+      u.rate = vel;
+      const proximo = () => {
+        if (minha !== geracao || estado !== 'tocando') return;
+        i += 1;
+        falar();
+      };
+      u.onend = proximo;
+      u.onerror = (e) => {
+        if (e.error !== 'interrupted' && e.error !== 'canceled') proximo();
+      };
+      fala.cancel();
+      fala.speak(u);
+    };
+
+    function parar() {
+      geracao += 1;
+      estado = 'parado';
+      fala.cancel();
+      i = 0;
+      marcar(null);
+      botoes();
+    }
+
+    for (const b of todos('[data-nar-tocar]')) {
+      b.addEventListener('click', () => {
+        if (estado === 'tocando') {
+          geracao += 1;
+          estado = 'pausado';
+          fala.cancel();
+        } else {
+          if (estado === 'parado') {
+            montarFila();
+            i = 0;
+          }
+          estado = 'tocando';
+          falar();
+        }
+        botoes();
+      });
+    }
+    for (const b of todos('[data-nar-parar]')) b.addEventListener('click', parar);
+    for (const b of todos('[data-nar-velocidade]')) {
+      b.addEventListener('click', () => {
+        vel = VELOCIDADES[(VELOCIDADES.indexOf(vel) + 1) % VELOCIDADES.length];
+        try {
+          localStorage.setItem('nog-narracao-velocidade', String(vel));
+        } catch {}
+        botoes();
+        if (estado === 'tocando') falar();
+      });
+    }
+    // Sair da página para a fala (alguns navegadores continuariam lendo).
+    addEventListener('pagehide', () => fala.cancel());
+    botoes();
+  }
+</script>
+
+<style>
+  .narracao {
+    display: inline-flex;
+    align-items: center;
+    gap: 14px;
+  }
+  button {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    line-height: inherit;
+    color: var(--ouro);
+    cursor: pointer;
+  }
+  svg {
+    display: block;
+    fill: currentColor;
+  }
+  button:hover {
+    color: var(--texto);
+  }
+  [data-nar-parar],
+  [data-nar-velocidade] {
+    color: var(--texto-2);
+  }
+  /* Parado: só o play. Tocando: pausa no lugar do play, mais parar e velocidade. */
+  .narracao[data-estado='parado'] :is([data-nar-parar], [data-nar-velocidade]),
+  .narracao[data-estado='tocando'] .i-tocar,
+  .narracao:not([data-estado='tocando']) .i-pausar {
+    display: none;
+  }
+  /* Parágrafo sendo lido: fundo dourado bem fraco, sem mexer no layout. */
+  :global(.nar-lendo) {
+    background: color-mix(in srgb, var(--ouro) 9%, transparent);
+    box-shadow: 0 0 0 6px color-mix(in srgb, var(--ouro) 9%, transparent);
+  }
+  /* Área de clique maior que o ícone, sem mexer na linha (44px de toque no celular). */
+  button::after {
+    content: '';
+    position: absolute;
+    inset: -6px -6px;
+  }
+  @media (max-width: 720px) {
+    button::after {
+      inset: -17px -7px;
+    }
+  }
+</style>

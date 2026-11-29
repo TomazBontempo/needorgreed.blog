@@ -30,6 +30,8 @@ const camposReview = ({ image }: SchemaContext) =>
       .length(2, 'Toda review tem exatamente 2 atributos.'),
     tags: z.array(z.string()).default([]),
     rascunho: z.boolean().default(false),
+    /** Marcado pelo autor quando o texto conta partes da história. Vale para todas as línguas (lido do original). */
+    spoiler: z.boolean().default(false),
     /** Língua em que o arquivo está escrito. No original, é a língua da review. */
     idioma: z.enum(['pt', 'en', 'es']).default('pt'),
   });

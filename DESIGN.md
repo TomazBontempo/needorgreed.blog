@@ -219,6 +219,8 @@ A review mais recente inteira, numa janela de altura fixa com rolagem interna: f
 - **Botão d100:** 36px, quadrado, borda forte, d100 de traço em ouro; no hover a borda vira ouro, e ao clicar o dado gira (420ms) antes de sortear de novo as fichas.
 - **Seletor de idioma:** caixa mono de 0.75rem, texto secundário e borda forte no header ("PT Português"), com menu em popover; no hover a borda e o texto mudam em 200ms.
 - **Foco do teclado:** contorno ouro de 2px, afastado 3px, em todo o site.
+- **Etiqueta de spoiler:** na linha da data da review, mono no mesmo corpo, caixa alta com 0.06em, texto secundário, borda forte de 1px e 6px de respiro lateral.
+- **Ouvir:** ícones desenhados de 10px (play, pausa, parar) em ouro, velocidade em texto secundário, numa linha do veredito; o parágrafo lido ganha fundo ouro a 9%.
 
 ### Comentários (Garrul)
 A caixa vive num Shadow DOM, num Worker separado. O visual vem das variáveis `--garrul-*` definidas em `src/components/Comentarios.astro` e do bloco "Need or Greed" no fim do CSS da cópia do Garrul.

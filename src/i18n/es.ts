@@ -99,6 +99,10 @@ const es: Dicionario = {
     verDiscussaoSemNumero: 'Ver discusión',
     discussaoEmBreve: 'Los comentarios abren pronto.',
     leitura: (min: number) => `${min} min de lectura`,
+    /** Etiqueta na linha da data: "Spoiler" quando marcado no painel, senão o contrário. */
+    spoiler: { com: 'Spoiler', sem: 'Sin spoiler' },
+    /** Leitura em voz alta pela voz do aparelho (Narracao.astro). */
+    narracao: { ouvir: 'Escuchar', pausar: 'Pausar', continuar: 'Continuar', parar: 'Detener', velocidade: 'Velocidad de la lectura en voz alta' },
     destaque: 'Última reseña',
     abrir: 'Abrir reseña y comentarios',
     abrirComContagem: (n: number) => `Abrir reseña y comentarios (${n})`,

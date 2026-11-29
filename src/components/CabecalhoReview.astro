@@ -4,6 +4,7 @@
  * Usado no destaque da home (título com link) e na página da review (título como h1). Nos dois, título primeiro.
  */
 import LinhaRoll from './LinhaRoll.astro';
+import Narracao from './Narracao.astro';
 import { dicionario, formatarData, url, type Idioma } from '../i18n';
 import { minutosDeLeitura, type ReviewCompleta, type VersaoReview } from '../lib/reviews';
 import { notaFormatada } from '../lib/raridade';
@@ -57,11 +58,19 @@ const Titulo = href ? 'h3' : 'h1';
             <dd>{data.duracao}</dd>
           </div>
         )}
+        <div data-narracao-linha hidden>
+          <dt>{t.review.narracao.ouvir}</dt>
+          <dd>
+            <Narracao idioma={idioma} idiomaTexto={versao.idiomaTexto} />
+          </dd>
+        </div>
       </dl>
     )
   }
   {!tituloPrimeiro && <Titulo class="titulo">{href ? <a href={href}>{data.titulo}</a> : data.titulo}</Titulo>}
   <p class="meta">
+    {/* Só na página da review: a etiqueta de spoiler (marcada no original, vale para as três línguas). */}
+    {!href && <span class="spoiler">{review.entry.data.spoiler ? t.review.spoiler.com : t.review.spoiler.sem}</span>}
     <time datetime={data.data.toISOString().slice(0, 10)}>{formatarData(idioma, data.data)}</time>
     <span>{t.review.leitura(minutosDeLeitura(versao.entry.body))}</span>
     {/* Contador de views: preenchido no navegador (Base.astro). Na página da review, também conta a visita. */}
@@ -138,6 +147,14 @@ const Titulo = href ? 'h3' : 'h1';
     font-size: 0.75rem;
     color: var(--texto-3);
   }
+  /* Aviso de spoiler: etiqueta discreta no começo da linha, no mesmo corpo do resto. */
+  .spoiler {
+    padding: 0 6px;
+    border: 1px solid var(--borda-forte);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--texto-2);
+  }
   .veredito-celular {
     display: none;
   }
@@ -157,6 +174,9 @@ const Titulo = href ? 'h3' : 'h1';
       letter-spacing: 0.06em;
       text-transform: uppercase;
       color: var(--texto-3);
+    }
+    .veredito-celular div[hidden] {
+      display: none;
     }
     .veredito-celular dd {
       margin: 2px 0 0;

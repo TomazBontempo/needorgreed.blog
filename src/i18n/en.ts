@@ -100,6 +100,10 @@ const en = {
     verDiscussaoSemNumero: 'See discussion',
     discussaoEmBreve: 'Comments open soon.',
     leitura: (min: number) => `${min} min read`,
+    /** Etiqueta na linha da data: "Spoiler" quando marcado no painel, senão o contrário. */
+    spoiler: { com: 'Spoiler', sem: 'No spoiler' },
+    /** Leitura em voz alta pela voz do aparelho (Narracao.astro). */
+    narracao: { ouvir: 'Listen', pausar: 'Pause', continuar: 'Resume', parar: 'Stop', velocidade: 'Read-aloud speed' },
     destaque: 'Latest review',
     abrir: 'Open review and comments',
     abrirComContagem: (n: number) => `Open review and comments (${n})`,

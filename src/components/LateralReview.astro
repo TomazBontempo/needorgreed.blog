@@ -6,6 +6,7 @@
  *  - sumário com os títulos da review, marcando a seção atual. Sem títulos, não aparece.
  */
 import MarcaRoll from './MarcaRoll.astro';
+import Narracao from './Narracao.astro';
 import { dicionario, type Idioma } from '../i18n';
 import { notaFormatada } from '../lib/raridade';
 import type { ReviewCompleta, VersaoReview } from '../lib/reviews';
@@ -58,6 +59,13 @@ const sumario = titulos.filter((h) => h.depth <= 3).map((h) => ({ ...h, depth: M
           </div>
         )
       }
+      {/* Ouvir a review: aparece só se o navegador tiver voz na língua do texto (Narracao.astro). */}
+      <div data-narracao-linha hidden>
+        <dt>{t.review.narracao.ouvir}</dt>
+        <dd>
+          <Narracao idioma={idioma} idiomaTexto={versao.idiomaTexto} />
+        </dd>
+      </div>
     </dl>
   </section>
 
@@ -171,6 +179,9 @@ const sumario = titulos.filter((h) => h.depth <= 3).map((h) => ({ ...h, depth: M
     gap: 12px;
     padding: 4px 0;
     border-bottom: 1px dashed var(--borda-tracejada);
+  }
+  dl div[hidden] {
+    display: none;
   }
   dt {
     color: var(--texto-3);
