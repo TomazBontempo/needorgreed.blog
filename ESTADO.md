@@ -101,9 +101,8 @@ Pendente agora: só o que está em "Problemas abertos" (nada impede o uso).
 ## Para rever no futuro
 
 - **Voz do "Ouvir" no Linux.** O eSpeak soa como robô. Ideia: deixar o eSpeak como última opção, abaixo das
-  vozes online do Chrome e do Edge (falta ver como elas aparecem no Linux). A página de privacidade ainda não
-  cita que as vozes online mandam o texto da review ao serviço da voz. Para quem lê no Firefox do Linux, só o
-  Piper resolve (app Pied, no Flathub).
+  vozes online do Chrome e do Edge (falta ver como elas aparecem no Linux). A privacidade já cita as vozes
+  online (2026-11-28). Para quem lê no Firefox do Linux, só o Piper resolve (app Pied, no Flathub).
 - **Descrição de verdade para as imagens.** Hoje a imagem sem texto alternativo ganha só "Imagem 2 de <título>"
   (2026-10-27), o que informa pouco para leitor de tela. Opção levantada e não escolhida: uma Action que gera um
   rascunho de descrição com um modelo de visão do Workers AI, marcado para revisão. O nome do arquivo

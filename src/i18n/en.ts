@@ -222,13 +222,14 @@ const en = {
   privacidade: {
     titulo: 'Privacy',
     intro: 'What Need or Greed keeps about you, and why. It is short, because we keep very little.',
-    atualizado: 'Updated on October 27, 2026.',
+    atualizado: 'Updated on November 28, 2026.',
     leitorTitulo: 'If you just read',
     leitorTexto: [
       'Reading the blog asks nothing of you. No ads, no trackers, no analytics cookies.',
       'The site uses a single cookie, lang, to remember the language you picked. Your browser also notes, only on your device, which reviews you have read, so their covers can fade in the lists.',
       'The site runs on Cloudflare, which logs technical data about each visit, such as the IP address, to keep the site up and protected from attacks.',
       'We count how many times each review was opened, and only the number. To avoid counting the same person twice in a row, the server keeps a scrambled code of your IP and the review name for 30 minutes, and then it deletes itself.',
+      'The Listen button reads the review with your own device\'s voice, and nothing goes through our server. Some voices, though, work over the internet (like Google\'s voices in Chrome and Microsoft\'s Natural voices in Edge): with those, your browser sends the review text to that service to generate the audio. We prefer the voices installed on your device and only use an online voice when there is no other.',
     ],
     comentarioTitulo: 'If you comment',
     comentarioTexto: [

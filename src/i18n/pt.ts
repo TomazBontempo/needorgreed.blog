@@ -219,13 +219,14 @@ const pt: Dicionario = {
   privacidade: {
     titulo: 'Privacidade',
     intro: 'O que o Need or Greed guarda sobre você, e por quê. É curto, porque guardamos pouco.',
-    atualizado: 'Atualizado em 27 de outubro de 2026.',
+    atualizado: 'Atualizado em 28 de novembro de 2026.',
     leitorTitulo: 'Quem só lê',
     leitorTexto: [
       'Ler o blog não pede nada. Não há anúncios, rastreadores nem cookies de análise.',
       'O site usa um cookie só, o lang, que lembra a língua que você escolheu. O seu navegador também anota, só no seu aparelho, quais reviews você já leu, para apagar a capa delas nas listas.',
       'O site roda na Cloudflare, que registra dados técnicos de cada acesso, como o endereço IP, para manter o site no ar e protegido contra ataques.',
       'Contamos quantas vezes cada review foi aberta, e só o número. Para não contar a mesma pessoa duas vezes seguidas, o servidor guarda por 30 minutos um código embaralhado do seu IP com o nome da review, que se apaga sozinho.',
+      'O botão Ouvir lê a review com a voz do seu próprio aparelho, e nada passa pelo nosso servidor. Algumas vozes, porém, funcionam pela internet (como as vozes do Google no Chrome e as vozes Natural da Microsoft no Edge): com elas, é o seu navegador que manda o texto da review para esse serviço gerar o áudio. Preferimos as vozes instaladas no aparelho e só usamos uma voz online quando não há outra.',
     ],
     comentarioTitulo: 'Quem comenta',
     comentarioTexto: [
